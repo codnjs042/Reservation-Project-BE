@@ -55,13 +55,34 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.wiremock:wiremock-standalone:3.9.2'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers-mysql'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// unit: 태그 없음 (외부 자원 불필요, Docker 없이 실행)
 tasks.named('test') {
 	useJUnitPlatform {
-		excludeTags 'manual'
+		excludeTags 'manual', 'integration'
 	}
+}
+
+// integration: DB·Redis 등 외부 자원 필요 (Testcontainers → Docker 필요)
+tasks.register('integrationTest', Test) {
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+	shouldRunAfter tasks.named('test')
+	group = 'verification'
+	description = 'Testcontainers 기반 통합 테스트 (Docker 필요)'
+}
+
+// ./gradlew check = unit + integration. manual은 실제 외부 API를 호출하므로 연결하지 않는다.
+tasks.named('check') {
+	dependsOn tasks.named('integrationTest')
 }
 
 tasks.register('manualTest', Test) {

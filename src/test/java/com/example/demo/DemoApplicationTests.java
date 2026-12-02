@@ -1,29 +1,29 @@
 package com.example.demo;
 
-import com.example.demo.global.infra.vworld.VWorldClient;
+import com.example.demo.support.IntegrationTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
-@SpringBootTest
-class DemoApplicationTests {
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 컨텍스트 기동 검증: 빈 구성, 설정 플레이스홀더, Flyway 마이그레이션, 엔티티-스키마 일치(ddl-auto: validate),
+ * @Query(JPQL) 문법이 모두 기동 시점에 검증된다. 이 클래스가 통과하면 앱이 정상적으로 뜬다는 뜻이다.
+ */
+class DemoApplicationTests extends IntegrationTestBase {
+
 	@Autowired
-	private RedisTemplate<String, String> redisTemplate;
+	private StringRedisTemplate redisTemplate;
 
 	@Test
-	void connect(){
-		redisTemplate.opsForValue().set("key","value");
-		String value = redisTemplate.opsForValue().get("key");
-		System.out.println(value);
+	void contextLoads() {
 	}
 
-	@Autowired
-	private VWorldClient vWorldClient;
-
 	@Test
-	void getAreaTest() {
-		// 호출
-		vWorldClient.getArea("11");
+	void redisConnection() {
+		redisTemplate.opsForValue().set("key", "value");
+
+		assertThat(redisTemplate.opsForValue().get("key")).isEqualTo("value");
 	}
 }
