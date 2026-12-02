@@ -57,7 +57,9 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/codnjs042/reservation-project-be:latest
+          tags: |
+            ghcr.io/codnjs042/reservation-project-be:latest
+            ghcr.io/codnjs042/reservation-project-be:${{ github.sha }}
 
       - name: Deploy to EC2
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
@@ -68,5 +70,6 @@ jobs:
           script: |
             cd Reservation-Project-BE
             git pull origin main
+            export IMAGE_TAG=${{ github.sha }}
             docker compose pull
             docker compose up -d

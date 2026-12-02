@@ -14,13 +14,13 @@ services:
       - mysql_data:/var/lib/mysql
 
   redis:
-    image: redis
+    image: redis:8.10
     container_name: redis
     restart: always
     mem_limit: 128m
 
   springboot:
-    image: ghcr.io/codnjs042/reservation-project-be:latest
+    image: ghcr.io/codnjs042/reservation-project-be:${IMAGE_TAG:-latest}
     container_name: springboot
     restart: always
     mem_limit: 768m
@@ -43,7 +43,7 @@ services:
         awslogs-create-group: "true"
 
   nginx:
-    image: nginx
+    image: nginx:1.31
     container_name: nginx
     restart: always
     mem_limit: 64m
