@@ -4,7 +4,7 @@ COPY build.gradle settings.gradle lombok.config ./
 COPY gradle ./gradle
 RUN gradle dependencies --no-daemon
 COPY src ./src
-RUN gradle build -x test --no-daemon
+RUN gradle bootJar --no-daemon
 
 FROM alpine:3.20 AS jattach
 ARG JATTACH_VERSION=v2.2
